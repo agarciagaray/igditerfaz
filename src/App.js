@@ -496,38 +496,421 @@ const MainAppView = ({ onLogout }) => {
     </div>
   );
 
-  const LineasView = () => (
-    <div className="bg-white rounded-2xl shadow-sm border border-slate-100 overflow-hidden flex flex-col">
-      <TableToolbar total={mockLineas.length} title="lineas" />
-      <div className="overflow-x-auto min-h-[200px]">
-        <table className="w-full text-left border-collapse min-w-max">
-          <thead>
-            <tr className="bg-slate-50/80 border-b border-slate-200">
-              {['ID', 'Detalles', 'Tasa', 'Estado', 'Acciones'].map((h, i) => (
-                <th key={i} className="py-3.5 px-4 text-xs font-semibold text-slate-500 uppercase tracking-wider">{h}</th>
-              ))}
-            </tr>
-          </thead>
-          <tbody className="divide-y divide-slate-100">
-            {mockLineas.map((row, idx) => (
-              <tr key={idx} className="hover:bg-blue-50/30 transition-colors">
-                <td className="py-3 px-4 text-sm font-medium text-slate-700">{row.id}</td>
-                <td className="py-3 px-4 text-sm font-medium text-slate-800">{row.detalle}</td>
-                <td className="py-3 px-4 text-sm text-slate-600">{row.tasa}</td>
-                <td className="py-3 px-4 text-sm"><ActivoBadge /></td>
-                <td className="py-3 px-4 text-sm text-right relative">
-                  <ActionMenu items={[
-                    { label: 'Visualizar', icon: Eye },
-                    { label: 'Editar', icon: Edit }
-                  ]} />
-                </td>
-              </tr>
-            ))}
-          </tbody>
-        </table>
-      </div>
-    </div>
-  );
+  const LineasView = () => {
+    const [selectedLinea, setSelectedLinea] = useState(null);
+    const [showDetails, setShowDetails] = useState(false);
+    const [editMode, setEditMode] = useState(false);
+    const [paramMode, setParamMode] = useState(false);
+
+    const handleVisualizar = (linea) => {
+      setSelectedLinea(linea);
+      setShowDetails(true);
+      setEditMode(false);
+      setParamMode(false);
+    };
+
+    const handleEditar = (linea) => {
+      setSelectedLinea(linea);
+      setShowDetails(true);
+      setEditMode(true);
+      setParamMode(false);
+    };
+
+    const handleParametros = (linea) => {
+      setSelectedLinea(linea);
+      setShowDetails(true);
+      setEditMode(false);
+      setParamMode(true);
+    };
+
+    return (
+      <>
+        <div className="bg-white rounded-2xl shadow-sm border border-slate-100 overflow-hidden flex flex-col">
+          <TableToolbar total={mockLineas.length} title="lineas" />
+          <div className="overflow-x-auto min-h-[200px]">
+            <table className="w-full text-left border-collapse min-w-max">
+              <thead>
+                <tr className="bg-slate-50/80 border-b border-slate-200">
+                  {['ID', 'Detalles', 'Tasa', 'Estado', 'Acciones'].map((h, i) => (
+                    <th key={i} className="py-3.5 px-4 text-xs font-semibold text-slate-500 uppercase tracking-wider">{h}</th>
+                  ))}
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-slate-100">
+                {mockLineas.map((row, idx) => (
+                  <tr key={idx} className="hover:bg-blue-50/30 transition-colors">
+                    <td className="py-3 px-4 text-sm font-medium text-slate-700">{row.id}</td>
+                    <td className="py-3 px-4 text-sm font-medium text-slate-800">{row.detalle}</td>
+                    <td className="py-3 px-4 text-sm text-slate-600">{row.tasa}</td>
+                    <td className="py-3 px-4 text-sm"><ActivoBadge /></td>
+                    <td className="py-3 px-4 text-sm text-right relative">
+                      <div className="flex items-center justify-end gap-2">
+                        <button
+                          onClick={() => handleVisualizar(row)}
+                          className="inline-flex items-center gap-1.5 px-3 py-1.5 bg-blue-50 text-blue-600 hover:bg-blue-100 rounded-lg text-sm font-medium transition-colors"
+                        >
+                          <Eye size={14} /> Visualizar
+                        </button>
+                        <button
+                          onClick={() => handleEditar(row)}
+                          className="inline-flex items-center gap-1.5 px-3 py-1.5 bg-emerald-50 text-emerald-600 hover:bg-emerald-100 rounded-lg text-sm font-medium transition-colors"
+                        >
+                          <Edit size={14} /> Editar
+                        </button>
+                        <button
+                          onClick={() => handleParametros(row)}
+                          className="inline-flex items-center gap-1.5 px-3 py-1.5 bg-purple-50 text-purple-600 hover:bg-purple-100 rounded-lg text-sm font-medium transition-colors"
+                        >
+                          <Settings size={14} /> Parámetros
+                        </button>
+                      </div>
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        {/* Modal de Visualización Detallada */}
+        {showDetails && selectedLinea && (
+          <div className="fixed inset-0 bg-black/50 backdrop-blur-sm flex items-center justify-center z-[9999] p-4">
+            <div className="bg-white rounded-2xl shadow-2xl max-w-2xl w-full max-h-[90vh] overflow-y-auto animate-in fade-in slide-in-from-bottom-4 duration-300">
+              {/* Header */}
+              <div className={`${editMode ? 'bg-gradient-to-r from-emerald-600 to-emerald-700' : paramMode ? 'bg-gradient-to-r from-purple-600 to-purple-700' : 'bg-gradient-to-r from-blue-600 to-blue-700'} p-6 rounded-t-2xl text-white`}>
+                <div className="flex items-center justify-between">
+                  <div>
+                    <h2 className="text-2xl font-bold mb-2">
+                      {editMode ? 'Editar Línea de Crédito' : paramMode ? 'Parámetros de Línea' : 'Línea de Crédito'}
+                    </h2>
+                    <p className={`${editMode ? 'text-emerald-100' : paramMode ? 'text-purple-100' : 'text-blue-100'}`}>
+                      {editMode ? 'Modifica la información de la línea de crédito' : paramMode ? 'Configura los parámetros del producto' : 'Información completa de la línea de crédito'}
+                    </p>
+                  </div>
+                  <button
+                    onClick={() => setShowDetails(false)}
+                    className="p-2 hover:bg-white/10 rounded-lg transition-colors"
+                  >
+                    <svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
+                    </svg>
+                  </button>
+                </div>
+              </div>
+
+              {/* Contenido */}
+              <div className="p-6 space-y-6">
+                {editMode ? (
+                  /* Vista de Edición */
+                  <div className="space-y-6">
+                    <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                      <div>
+                        <label className="block text-sm font-medium text-slate-700 mb-2">ID de Línea</label>
+                        <input
+                          type="text"
+                          value={selectedLinea.id}
+                          disabled
+                          className="w-full px-4 py-2 bg-slate-100 border border-slate-300 rounded-lg text-sm"
+                        />
+                      </div>
+                      <div>
+                        <label className="block text-sm font-medium text-slate-700 mb-2">Nombre del Producto</label>
+                        <input
+                          type="text"
+                          defaultValue={selectedLinea.detalle}
+                          className="w-full px-4 py-2 bg-white border border-slate-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500"
+                        />
+                      </div>
+                    </div>
+
+                    <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                      <div>
+                        <label className="block text-sm font-medium text-slate-700 mb-2">Tasa de Interés (%)</label>
+                        <input
+                          type="text"
+                          defaultValue={selectedLinea.tasa}
+                          className="w-full px-4 py-2 bg-white border border-slate-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500"
+                        />
+                      </div>
+                      <div>
+                        <label className="block text-sm font-medium text-slate-700 mb-2">Estado</label>
+                        <select className="w-full px-4 py-2 bg-white border border-slate-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500">
+                          <option>Activo</option>
+                          <option>Inactivo</option>
+                          <option>En revisión</option>
+                        </select>
+                      </div>
+                    </div>
+
+                    <div>
+                      <label className="block text-sm font-medium text-slate-700 mb-2">Descripción</label>
+                      <textarea
+                        rows={4}
+                        className="w-full px-4 py-2 bg-white border border-slate-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500"
+                        placeholder="Describe las características principales de esta línea de crédito..."
+                      />
+                    </div>
+
+                    <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+                      <div>
+                        <label className="block text-sm font-medium text-slate-700 mb-2">Monto Mínimo</label>
+                        <input
+                          type="text"
+                          defaultValue="$500.000"
+                          className="w-full px-4 py-2 bg-white border border-slate-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500"
+                        />
+                      </div>
+                      <div>
+                        <label className="block text-sm font-medium text-slate-700 mb-2">Monto Máximo</label>
+                        <input
+                          type="text"
+                          defaultValue="$50.000.000"
+                          className="w-full px-4 py-2 bg-white border border-slate-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500"
+                        />
+                      </div>
+                      <div>
+                        <label className="block text-sm font-medium text-slate-700 mb-2">Plazo Máximo (meses)</label>
+                        <input
+                          type="number"
+                          defaultValue="60"
+                          className="w-full px-4 py-2 bg-white border border-slate-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500"
+                        />
+                      </div>
+                    </div>
+                  </div>
+                ) : paramMode ? (
+                  /* Vista de Parámetros */
+                  <div className="space-y-6">
+                    <div className="bg-purple-50 rounded-xl p-6 border border-purple-200">
+                      <h3 className="text-lg font-semibold text-purple-800 mb-4">Configuración de Parámetros</h3>
+                      
+                      <div className="space-y-4">
+                        <div className="flex items-center justify-between p-4 bg-white rounded-lg border border-purple-100">
+                          <div>
+                            <h4 className="font-medium text-slate-800">Requerir Garantía</h4>
+                            <p className="text-sm text-slate-500">Exigir garantía para esta línea de crédito</p>
+                          </div>
+                          <label className="relative inline-flex items-center cursor-pointer">
+                            <input type="checkbox" defaultChecked className="sr-only peer" />
+                            <div className="w-11 h-6 bg-slate-200 peer-focus:outline-none peer-focus:ring-4 peer-focus:ring-purple-300 rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-purple-600"></div>
+                          </label>
+                        </div>
+
+                        <div className="flex items-center justify-between p-4 bg-white rounded-lg border border-purple-100">
+                          <div>
+                            <h4 className="font-medium text-slate-800">Seguro de Vida Obligatorio</h4>
+                            <p className="text-sm text-slate-500">Requerir seguro de vida para todos los clientes</p>
+                          </div>
+                          <label className="relative inline-flex items-center cursor-pointer">
+                            <input type="checkbox" defaultChecked className="sr-only peer" />
+                            <div className="w-11 h-6 bg-slate-200 peer-focus:outline-none peer-focus:ring-4 peer-focus:ring-purple-300 rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-purple-600"></div>
+                          </label>
+                        </div>
+
+                        <div className="flex items-center justify-between p-4 bg-white rounded-lg border border-purple-100">
+                          <div>
+                            <h4 className="font-medium text-slate-800">Aprobación Automática</h4>
+                            <p className="text-sm text-slate-500">Aprobar créditos automáticamente hasta cierto monto</p>
+                          </div>
+                          <label className="relative inline-flex items-center cursor-pointer">
+                            <input type="checkbox" className="sr-only peer" />
+                            <div className="w-11 h-6 bg-slate-200 peer-focus:outline-none peer-focus:ring-4 peer-focus:ring-purple-300 rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-purple-600"></div>
+                          </label>
+                        </div>
+                      </div>
+                    </div>
+
+                    <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                      <div>
+                        <label className="block text-sm font-medium text-slate-700 mb-2">Tasa de Interés Base (%)</label>
+                        <input
+                          type="number"
+                          step="0.01"
+                          defaultValue="1.94"
+                          className="w-full px-4 py-2 bg-white border border-slate-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-purple-500"
+                        />
+                      </div>
+                      <div>
+                        <label className="block text-sm font-medium text-slate-700 mb-2">Monto Máximo Auto-aprobación</label>
+                        <input
+                          type="text"
+                          defaultValue="$5.000.000"
+                          className="w-full px-4 py-2 bg-white border border-slate-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-purple-500"
+                        />
+                      </div>
+                    </div>
+
+                    <div>
+                      <label className="block text-sm font-medium text-slate-700 mb-2">Documentos Requeridos</label>
+                      <div className="space-y-2">
+                        {['Cédula de Identidad', 'Comprobante de Ingresos', 'Certificado Laboral', 'Referencias Personales'].map((doc, idx) => (
+                          <div key={idx} className="flex items-center gap-3 p-3 bg-slate-50 rounded-lg">
+                            <input type="checkbox" defaultChecked className="w-4 h-4 text-purple-600 rounded" />
+                            <span className="text-sm text-slate-700">{doc}</span>
+                          </div>
+                        ))}
+                      </div>
+                    </div>
+                  </div>
+                ) : (
+                  /* Vista de Visualización (original) */
+                  <>
+                    {/* Información Principal */}
+                    <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                      <div className="space-y-4">
+                        <div className="bg-slate-50 rounded-xl p-4">
+                          <div className="flex items-center gap-2 mb-2">
+                            <div className="p-2 bg-blue-100 rounded-lg">
+                              <CreditCard size={16} className="text-blue-600" />
+                            </div>
+                            <span className="text-sm font-medium text-slate-500">Identificación</span>
+                          </div>
+                          <p className="text-xl font-bold text-slate-800">{selectedLinea.id}</p>
+                        </div>
+
+                        <div className="bg-slate-50 rounded-xl p-4">
+                          <div className="flex items-center gap-2 mb-2">
+                            <div className="p-2 bg-emerald-100 rounded-lg">
+                              <FileText size={16} className="text-emerald-600" />
+                            </div>
+                            <span className="text-sm font-medium text-slate-500">Nombre del Producto</span>
+                          </div>
+                          <p className="text-lg font-semibold text-slate-800">{selectedLinea.detalle}</p>
+                        </div>
+                      </div>
+
+                      <div className="space-y-4">
+                        <div className="bg-slate-50 rounded-xl p-4">
+                          <div className="flex items-center gap-2 mb-2">
+                            <div className="p-2 bg-amber-100 rounded-lg">
+                              <Coins size={16} className="text-amber-600" />
+                            </div>
+                            <span className="text-sm font-medium text-slate-500">Tasa de Interés</span>
+                          </div>
+                          <p className="text-2xl font-bold text-slate-800">{selectedLinea.taza || selectedLinea.tasa}%</p>
+                          <p className="text-sm text-slate-500">Mensual efectiva</p>
+                        </div>
+
+                        <div className="bg-slate-50 rounded-xl p-4">
+                          <div className="flex items-center gap-2 mb-2">
+                            <div className="p-2 bg-green-100 rounded-lg">
+                              <Bell size={16} className="text-green-600" />
+                            </div>
+                            <span className="text-sm font-medium text-slate-500">Estado</span>
+                          </div>
+                          <div className="flex items-center gap-2">
+                            <div className="w-3 h-3 bg-green-500 rounded-full animate-pulse"></div>
+                            <span className="text-lg font-semibold text-green-600">Activo</span>
+                          </div>
+                        </div>
+                      </div>
+                    </div>
+
+                    {/* Estadísticas Adicionales */}
+                    <div className="bg-gradient-to-r from-blue-50 to-emerald-50 rounded-xl p-6 border border-blue-100">
+                      <h3 className="text-lg font-semibold text-slate-800 mb-4">Información Adicional</h3>
+                      <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+                        <div className="bg-white rounded-lg p-4 text-center">
+                          <p className="text-2xl font-bold text-blue-600 mb-1">$125.5M</p>
+                          <p className="text-sm text-slate-500">Monto Total Disponible</p>
+                        </div>
+                        <div className="bg-white rounded-lg p-4 text-center">
+                          <p className="text-2xl font-bold text-emerald-600 mb-1">847</p>
+                          <p className="text-sm text-slate-500">Créditos Activos</p>
+                        </div>
+                        <div className="bg-white rounded-lg p-4 text-center">
+                          <p className="text-2xl font-bold text-amber-600 mb-1">98.2%</p>
+                          <p className="text-sm text-slate-500">Tasa de Aprobación</p>
+                        </div>
+                      </div>
+                    </div>
+
+                    {/* Características */}
+                    <div>
+                      <h3 className="text-lg font-semibold text-slate-800 mb-3">Características del Producto</h3>
+                      <div className="space-y-2">
+                        <div className="flex items-center gap-3 p-3 bg-slate-50 rounded-lg">
+                          <div className="w-2 h-2 bg-blue-500 rounded-full"></div>
+                          <span className="text-sm text-slate-700">Plazo máximo: 60 meses</span>
+                        </div>
+                        <div className="flex items-center gap-3 p-3 bg-slate-50 rounded-lg">
+                          <div className="w-2 h-2 bg-blue-500 rounded-full"></div>
+                          <span className="text-sm text-slate-700">Monto mínimo: $500.000</span>
+                        </div>
+                        <div className="flex items-center gap-3 p-3 bg-slate-50 rounded-lg">
+                          <div className="w-2 h-2 bg-blue-500 rounded-full"></div>
+                          <span className="text-sm text-slate-700">Garantía requerida: Aval y Seguro de Vida</span>
+                        </div>
+                      </div>
+                    </div>
+                  </>
+                )}
+              </div>
+
+              {/* Footer */}
+              <div className="bg-slate-50 p-6 rounded-b-2xl border-t border-slate-200">
+                <div className="flex items-center justify-between">
+                  <div className="text-sm text-slate-500">
+                    Última actualización: {new Date().toLocaleDateString('es-CO')}
+                  </div>
+                  <div className="flex items-center gap-3">
+                    {!editMode && !paramMode && (
+                      <>
+                        <button
+                          onClick={() => handleEditar(selectedLinea)}
+                          className="px-4 py-2 bg-emerald-600 hover:bg-emerald-700 text-white rounded-lg font-medium transition-colors"
+                        >
+                          <Edit size={16} className="inline mr-2" /> Editar
+                        </button>
+                        <button
+                          onClick={() => handleParametros(selectedLinea)}
+                          className="px-4 py-2 bg-purple-600 hover:bg-purple-700 text-white rounded-lg font-medium transition-colors"
+                        >
+                          <Settings size={16} className="inline mr-2" /> Parámetros
+                        </button>
+                      </>
+                    )}
+                    {editMode && (
+                      <>
+                        <button
+                          onClick={() => setEditMode(false)}
+                          className="px-4 py-2 bg-slate-200 hover:bg-slate-300 text-slate-700 rounded-lg font-medium transition-colors"
+                        >
+                          Cancelar
+                        </button>
+                        <button className="px-4 py-2 bg-emerald-600 hover:bg-emerald-700 text-white rounded-lg font-medium transition-colors">
+                          Guardar Cambios
+                        </button>
+                      </>
+                    )}
+                    {paramMode && (
+                      <>
+                        <button
+                          onClick={() => setParamMode(false)}
+                          className="px-4 py-2 bg-slate-200 hover:bg-slate-300 text-slate-700 rounded-lg font-medium transition-colors"
+                        >
+                          Cancelar
+                        </button>
+                        <button className="px-4 py-2 bg-purple-600 hover:bg-purple-700 text-white rounded-lg font-medium transition-colors">
+                          Guardar Parámetros
+                        </button>
+                      </>
+                    )}
+                    <button
+                      onClick={() => setShowDetails(false)}
+                      className="px-4 py-2 bg-slate-200 hover:bg-slate-300 text-slate-700 rounded-lg font-medium transition-colors"
+                    >
+                      Cerrar
+                    </button>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        )}
+      </>
+    );
+  };
 
   const ConveniosView = () => (
     <div className="bg-white rounded-2xl shadow-sm border border-slate-100 overflow-hidden flex flex-col">
